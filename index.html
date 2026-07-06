@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TOTP Demo</title>
+</head>
+<body>
+    <h1>TOTP Demo</h1>
+    <button onclick="generate()">Generate Secret</button>
+    <div id="result" style="margin-top: 10px;"></div>
+
+    <script>
+        let currentSecret = '';
+        async function generate() {
+            const res = await fetch('/generate');
+            const data = await res.json();
+            currentSecret = data.secret;
+            document.getElementById('result').innerHTML = `
+                <p>Secret: ${data.secret}</p>
+                <p>URL: ${data.otpauthURL}</p>
+                <input type="text" id="otpCode" placeholder="Enter OTP code">
+                <button onclick="validate()">Validate</button>
+            `;
+        }
+
+        async function validate() {
+            const code = document.getElementById('otpCode').value;
+            const res = await fetch('/validate', {
+                method: 'POST',
+                body: JSON.stringify({ secret: currentSecret, code: code })
+            });
+            const data = await res.json();
+            if (data.isValid) {
+                alert('Success: The code is correct!');
+            } else {
+                alert('Error: The code is incorrect. Please check the code and try again.');
+            }
+        }
+    </script>
+</body>
+</html>
